@@ -1,0 +1,107 @@
+# Testing and Results
+
+## 1. Introduction
+
+Testing is performed to verify the operation of the Automotive ECU and Vehicle Health Monitoring System.
+
+The project is tested using the Wokwi ESP32 simulation environment.
+
+The main objective is to verify sensor readings, fault detection, LED indication, fault history storage and UART communication.
+
+## 2. Test Cases
+
+The following test cases are planned for system validation.
+
+| Test No. | Test Condition | Expected Result |
+|---|---|---|
+| 1 | Temperature = 85°C, Battery = 12.6V | Normal condition |
+| 2 | Temperature = 105°C, Battery = 12.6V | High temperature fault |
+| 3 | Temperature = 85°C, Battery = 10.5V | Low battery fault |
+| 4 | Temperature = 85°C, Battery = 15.5V | High battery fault |
+| 5 | Temperature sensor disconnected | Sensor fault should be detected |
+| 6 | Multiple abnormal parameters | Multiple fault conditions should be detected |
+| 7 | Restart ESP32 after storing fault history | Stored history should remain available |
+| 8 | Transmitter sends diagnostic data | Receiver should display received data |
+
+## 3. Testing Procedure
+
+### Test 1: Normal Operating Condition
+
+- Set temperature to 85°C.
+- Set battery voltage to 12.6V.
+- Observe the LED indication.
+- Verify that no fault is reported.
+
+Expected result: Green LED ON and no active fault.
+
+### Test 2: High Temperature Fault
+
+- Increase temperature above 100°C.
+- Observe the fault detection output.
+- Check the red LED indication.
+
+Expected result: High temperature fault should be detected.
+
+### Test 3: Low Battery Fault
+
+- Reduce battery voltage below 11.5V.
+- Observe the battery fault status.
+
+Expected result: Low battery fault should be detected.
+
+### Test 4: High Battery Fault
+
+- Increase battery voltage above 14.8V.
+- Observe the fault detection output.
+
+Expected result: High battery fault should be detected.
+
+### Test 5: Sensor Failure
+
+- Disconnect or simulate an invalid temperature sensor reading.
+- Observe the sensor fault status.
+
+Expected result: The system should identify the invalid sensor condition.
+
+### Test 6: Persistent Fault History
+
+- Generate a fault.
+- Store the fault information using ESP32 Preferences.
+- Restart the ESP32.
+- Check whether the stored history is retained.
+
+Expected result: Previously stored fault history should remain available.
+
+### Test 7: UART Communication
+
+- Start both ESP32 controllers.
+- Connect the transmitter TX to the receiver RX.
+- Connect the grounds.
+- Open the receiver Serial Monitor.
+- Verify the received diagnostic message.
+
+Expected result: The receiver should display the transmitted diagnostic information.
+
+## 4. Results Table
+
+Record the actual result after running each test.
+
+| Test | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Normal condition | Green LED ON | To be recorded | Pending |
+| High temperature | Temperature fault | To be recorded | Pending |
+| Low battery | Low battery fault | To be recorded | Pending |
+| High battery | High battery fault | To be recorded | Pending |
+| Sensor failure | Sensor fault | To be recorded | Pending |
+| Fault history | Data retained after restart | To be recorded | Pending |
+| UART communication | Data received successfully | To be recorded | Pending |
+
+## 5. Conclusion
+
+The testing process is designed to evaluate the main functions of the Automotive ECU and Vehicle Health Monitoring System.
+
+The prototype aims to monitor temperature and battery voltage, detect abnormal conditions, indicate faults using LEDs, store fault history and transmit diagnostic information through UART.
+
+Actual test results must be recorded after verifying each function in the Wokwi simulation.
+
+**Note:** Only mark a test as PASS after confirming its actual result. Do not report untested functions as successfully implemented.

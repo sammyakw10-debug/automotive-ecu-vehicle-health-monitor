@@ -1,0 +1,526 @@
+
+# Project Architecture
+## Automotive ECU & Vehicle Health Monitoring System
+
+## 1. Introduction
+
+The Automotive ECU & Vehicle Health Monitoring System is an ESP32-based embedded system prototype designed to monitor vehicle health parameters, detect abnormal operating conditions, and communicate diagnostic information between two microcontrollers.
+
+The system uses sensor interfacing, ADC-based voltage measurement, fault detection algorithms, non-volatile memory, and UART communication.
+
+## 2. System Architecture
+
+The project is divided into two main controller units:
+
+1. Main ECU (Transmitter ESP32)
+2. Diagnostic Receiver (Receiver ESP32)
+
+### Block Diagram
+
+```text
+       VEHICLE PARAMETERS
+               |
+       +-------+-------+
+       |               |
+   DS18B20         Battery Input
+ Temperature       Voltage Divider
+    Sensor               |
+       |                 |
+       +--------+--------+
+                |
+                v
+          MAIN ESP32 ECU
+                |
+        Data Acquisition
+                |
+         Data Processing
+                |
+          Fault Detection
+                |
+       +--------+---------+
+       |        |         |
+       v        v         v
+    Green     Red      Preferences
+     LED      LED        (NVS)
+                         |
+                         |
+                         v
+                  Diagnostic Data
+                         |
+                    UART Protocol
+                         |
+                         v
+                  RECEIVER ESP32
+                         |
+                         v
+                  Diagnostic Output
+```
+
+## 3. Main ECU – Transmitter
+
+The main ESP32 controller performs the following functions:
+
+- Acquires engine temperature through the DS18B20 sensor.
+- Measures battery voltage through an ADC input.
+- Processes sensor readings.
+- Checks sensor validity.
+- Detects abnormal operating conditions.
+- Controls LED indicators.
+- Stores fault history in ESP32 Preferences (NVS).
+- Transmits diagnostic information through UART.
+
+## 4. Diagnostic Receiver
+
+The second ESP32 acts as a diagnostic receiver.
+
+Its responsibilities include:
+
+- Receiving UART data from the main ECU.
+- Reading incoming diagnostic messages.
+- Extracting sensor values and fault status.
+- Displaying received information through the Serial Monitor or another configured output interface.
+
+## 5. Communication Architecture
+
+UART is used for serial communication between the two ESP32 controllers.
+
+Example configuration:
+
+| Parameter | Configuration |
+|---|---|
+| Communication | UART |
+| Baud Rate | 115200 |
+| Data Bits | 8 |
+| Parity | None |
+| Stop Bits | 1 |
+
+## 6. Data Flow
+
+1. Sensors acquire vehicle parameter data.
+2. ESP32 reads and processes sensor values.
+3. Fault detection logic evaluates operating conditions.
+4. LEDs indicate the system status.
+5. Fault information is stored in non-volatile memory.
+6. Diagnostic information is transmitted to the receiver ESP32.
+
+## 7. Future Architecture Improvements
+
+- CAN/TWAI communication using an external CAN transceiver.
+- Additional vehicle sensors.
+- Real-time diagnostic dashboard.
+- Improved diagnostic data logging.
+- Physical hardware implementation.
+
+## 8. Conclusion
+
+The architecture demonstrates the integration of sensor interfacing, embedded processing, fault monitoring, non-volatile storage, and serial communication in an automotive diagnostic prototype.
+```
+ 
+# 2. circuit_connections.md
+
+**File location:** `docs/circuit_connections.md`
+
+This file explains all your ESP32 pin connections.
+
+<CodeBlock language="markdown" editable>
+# Circuit Connections
+## Automotive ECU & Vehicle Health Monitoring System
+
+## 1. Main ECU – ESP32 Connections
+
+### A. DS18B20 Temperature Sensor
+
+The DS18B20 digital temperature sensor is interfaced with the ESP32 using the OneWire communication protocol.
+
+| DS18B20 Pin | ESP32 Connection |
+|---|---|
+| VCC | 3.3V |
+| GND | GND |
+| DATA | GPIO 4 |
+
+Additional component:
+
+- 4.7 kΩ pull-up resistor between DATA and 3.3V.
+
+### B. Battery Voltage Measurement
+
+Battery voltage is measured using a resistor voltage divider connected to the ESP32 ADC.
+
+| Component | Connection |
+|---|---|
+| 100 kΩ resistor | Battery positive to ADC junction |
+| 20 kΩ resistor | ADC junction to GND |
+| ADC junction | GPIO 34 |
+| Battery negative | Common GND |
+
+### Voltage Divider Circuit
+
+```text
+       Battery Positive
+              |
+           100 kΩ
+              |
+              +---------- GPIO 34
+              |
+            20 kΩ
+              |
+             GND
+```
+
+### Voltage Divider Equation
+
+Vout = Vin × R2 / (R1 + R2)
+
+Where:
+
+- R1 = 100 kΩ
+- R2 = 20 kΩ
+- Vin = Battery input voltage
+- Vout = ESP32 ADC input voltage
+
+Therefore:
+
+Vout = Vin / 6
+
+Battery voltage calculation:
+
+Vin = Vout × 6
+
+### C. LED Indicators
+
+| LED | ESP32 GPIO | Function |
+|---|---|---|
+| Green LED | GPIO 18 | Normal condition |
+| Red LED | GPIO 19 | Fault condition |
+
+Use a 220–330 Ω current-limiting resistor in series with each LED.
+
+## 2. UART Communication Connections
+
+UART communication is used between two ESP32 development boards.
+
+### Transmitter to Receiver
+
+| Transmitter ESP32 | Receiver ESP32 |
+|---|---|
+| GPIO 17 (TX2) | GPIO 16 (RX2) |
+| GND | GND |
+
+For bidirectional communication:
+
+| Transmitter ESP32 | Receiver ESP32 |
+|---|---|
+| GPIO 16 (RX2) | GPIO 17 (TX2) |
+
+### UART Configuration
+
+| Parameter | Value |
+|---|---|
+| Baud Rate | 115200 |
+| Data Bits | 8 |
+| Parity | None |
+| Stop Bits | 1 |
+
+## 3. Power Connections
+
+- Power the ESP32 using a suitable regulated supply.
+- Use a common ground for interconnected components.
+- Never connect a 12V battery directly to an ESP32 GPIO pin.
+- Use suitable voltage regulation and protection for real automotive applications.
+
+## 4. Important Hardware Considerations
+
+- Verify voltage-divider calculations before connecting hardware.
+- Ensure the ADC input remains within the ESP32's permitted voltage range.
+- Use appropriate resistor tolerances and ADC calibration.
+- Use common ground for UART communication.
+- Check transmitter TX and receiver RX connections.
+
+## 5. Conclusion
+
+The circuit connects temperature sensing, battery voltage measurement, visual fault indication, and UART diagnostic communication to the ESP32-based ECU prototype.
+```
+
+# 3. working_principle.md
+
+**File location:** `docs/working_principle.md`
+
+This explains how your complete project works, step by step.
+
+<CodeBlock language="markdown" editable>
+# Working Principle
+## Automotive ECU & Vehicle Health Monitoring System
+
+## 1. Introduction
+
+The system monitors vehicle health parameters using an ESP32 microcontroller.
+
+It continuously acquires temperature and battery voltage information, processes the readings, detects faults, and communicates diagnostic information to another ESP32 controller.
+
+## 2. Sensor Data Acquisition
+
+### A. Temperature Monitoring
+
+A DS18B20 digital temperature sensor measures the temperature.
+
+- The sensor is connected to GPIO 4.
+- It communicates using the OneWire protocol.
+- The ESP32 reads the temperature value through the DallasTemperature library.
+
+### B. Battery Voltage Monitoring
+
+The battery voltage is measured through a resistor voltage divider.
+
+- A 100 kΩ resistor and a 20 kΩ resistor form the divider.
+- The divided voltage is applied to GPIO 34.
+- The ESP32 ADC converts the analog voltage into a digital reading.
+- The program calculates the original battery voltage using the divider ratio.
+
+## 3. Data Processing
+
+The ESP32 processes the acquired sensor readings.
+
+The system performs:
+
+- Sensor validation.
+- Temperature reading validation.
+- Battery voltage calculation.
+- Comparison against configured thresholds.
+
+## 4. Fault Detection
+
+The ECU uses threshold-based fault detection.
+
+### A. High Temperature Fault
+
+If the measured temperature exceeds 100°C, a high-temperature fault is detected.
+
+### B. Low Battery Fault
+
+If battery voltage falls below 11.5V, a low-battery fault is detected.
+
+### C. High Battery Fault
+
+If battery voltage exceeds 14.8V, a high-battery fault is detected.
+
+### D. Sensor Fault
+
+If the temperature sensor returns an invalid reading or becomes disconnected, a sensor fault is detected.
+
+## 5. LED Indication
+
+The ESP32 controls two LEDs.
+
+| LED | Condition |
+|---|---|
+| Green LED | No active fault |
+| Red LED | One or more active faults |
+
+The LED status depends on the fault detection logic implemented in the firmware.
+
+## 6. Persistent Fault History
+
+ESP32 Preferences provides non-volatile storage using the ESP32's NVS system.
+
+The project uses this storage to retain selected fault-history information.
+
+Unlike ordinary RAM variables, data stored in NVS can remain available after restarting the ESP32.
+
+## 7. UART Diagnostic Communication
+
+UART provides serial communication between the main ECU and the receiver ESP32.
+
+The transmitter sends diagnostic information such as:
+
+- Temperature reading.
+- Battery voltage.
+- Fault status.
+
+The receiver reads the incoming serial message and processes the received information.
+
+## 8. Overall Working Sequence
+
+1. Power is supplied to the ESP32.
+2. The DS18B20 sensor measures temperature.
+3. The ADC measures battery voltage.
+4. The ESP32 processes the sensor readings.
+5. Fault detection logic checks the readings.
+6. LEDs indicate the system status.
+7. Fault information is stored in Preferences.
+8. Diagnostic data is transmitted using UART.
+9. The second ESP32 receives and displays the diagnostic information.
+
+## 9. Future Improvements
+
+- CAN communication.
+- Additional sensors.
+- Real-time graphical dashboard.
+- Improved fault logging.
+- Physical vehicle-system testing.
+
+## 10. Conclusion
+
+The project demonstrates an embedded automotive monitoring architecture using sensor interfacing, data acquisition, fault detection, persistent storage, and UART communication.
+```
+
+# 4. testing_and_results.md
+
+**File location:** `docs/testing_and_results.md`
+
+This is especially important because it demonstrates how you verify your embedded system.
+
+<CodeBlock language="markdown" editable>
+# Testing and Results
+## Automotive ECU & Vehicle Health Monitoring System
+
+## 1. Testing Objective
+
+The objective of testing is to verify the functionality of the ESP32-based automotive monitoring prototype.
+
+The system is evaluated under normal and abnormal operating conditions.
+
+## 2. Test Environment
+
+| Parameter | Configuration |
+|---|---|
+| Microcontroller | ESP32 |
+| Temperature Sensor | DS18B20 |
+| Battery Measurement | ADC Voltage Divider |
+| Simulator | Wokwi |
+| Programming Framework | Arduino |
+| Communication | UART |
+
+## 3. Temperature Monitoring Tests
+
+| Test Case | Temperature | Expected Result |
+|---|---:|---|
+| Normal temperature | 85°C | No temperature fault |
+| High temperature | 105°C | High-temperature fault |
+| Sensor disconnected | Invalid reading | Sensor fault |
+
+## 4. Battery Voltage Tests
+
+| Test Case | Battery Voltage | Expected Result |
+|---|---:|---|
+| Normal battery | 12.6V | No battery fault |
+| Low battery | 10.5V | Low-battery fault |
+| High battery | 15.5V | High-battery fault |
+
+## 5. Multiple Fault Testing
+
+| Temperature | Battery Voltage | Expected Result |
+|---:|---:|---|
+| 105°C | 15.5V | Temperature and high-battery faults |
+| 105°C | 10.5V | Temperature and low-battery faults |
+
+## 6. LED Testing
+
+| System Condition | Expected LED Status |
+|---|---|
+| Normal condition | Green LED ON |
+| Any active fault | Red LED ON |
+
+Verify the actual LED logic in the firmware, including whether the green LED switches OFF during faults.
+
+## 7. Persistent Storage Testing
+
+Procedure:
+
+1. Generate a fault condition.
+2. Allow the firmware to store the fault history.
+3. Restart the ESP32.
+4. Read the stored information.
+5. Verify that the historical fault information remains available.
+
+Expected result:
+
+Previously stored fault-history information should remain available after restart, provided the firmware correctly writes and retrieves it from Preferences (NVS).
+
+## 8. UART Communication Testing
+
+Procedure:
+
+1. Connect transmitter TX to receiver RX.
+2. Connect the grounds of both ESP32 boards.
+3. Configure the same baud rate on both controllers.
+4. Run both programs.
+5. Observe the receiver Serial Monitor.
+
+Expected result:
+
+The receiver should correctly receive and interpret the diagnostic information transmitted by the main ECU.
+
+## 9. Test Results
+
+Record actual results after performing the tests.
+
+| Test | Actual Result | Status |
+|---|---|---|
+| Temperature monitoring | To be recorded | Pending |
+| Battery monitoring | To be recorded | Pending |
+| High-temperature detection | To be recorded | Pending |
+| Low-battery detection | To be recorded | Pending |
+| High-battery detection | To be recorded | Pending |
+| Sensor fault detection | To be recorded | Pending |
+| Persistent fault history | To be recorded | Pending |
+| UART communication | To be recorded | Pending |
+
+## 10. Conclusion
+
+The test plan covers sensor measurement, fault detection, LED indication, non-volatile fault storage, and UART communication.
+
+Actual test observations should be recorded after verification in Wokwi or on physical hardware.
+```
+
+---
+
+# 5. How to save these four files
+
+Now follow these exact steps in VS Code.
+
+<AsyncImage query="Visual Studio Code Explorer sidebar folders and markdown files editor Mac" aspectRatio="16:9" width="100%"/>
+
+For each file:
+
+1. Open your main project folder.
+2. Open `docs`.
+3. Right-click `docs`.
+4. Click **New File**.
+5. Enter the exact filename.
+6. Press Enter.
+7. Copy the corresponding code block above.
+8. Paste it into the new file.
+9. Press `Command + S`.
+
+Repeat for all four files.
+
+Your final folder should look like this:
+
+<box border radius="lg" padding={3} gap={2}>
+  <row align="center" gap={2}>
+    <icon name="folder-open" color="#D6A343"/> **docs/**
+  </row>
+  {#each ["project_architecture.md","circuit_connections.md","working_principle.md","testing_and_results.md"] as f}
+    <row align="center" gap={2}>
+      <icon name="file-text" color="#3B82F6"/>
+      <text weight="medium" size="sm">{f}</text>
+      <spacer/>
+      <badge color="success">Create</badge>
+    </row>
+  {/each}
+</box>
+
+## Important technical note
+
+The documentation reflects your previously described ESP32 prototype configuration:
+
+- DS18B20 on GPIO 4.
+- Battery ADC on GPIO 34.
+- Green LED on GPIO 18.
+- Red LED on GPIO 19.
+- UART2 using GPIO 17 and GPIO 16.
+- Fault thresholds of 100°C, 11.5V and 14.8V.
+
+Before publishing, compare these details against your final source code and actual wiring. In particular, your testing results should show only tests you have actually completed.
+
+**Next:** Once all four files are saved, open GitHub Desktop and click **Commit to main**, then **Push origin**. Your documentation will appear in your online repository.

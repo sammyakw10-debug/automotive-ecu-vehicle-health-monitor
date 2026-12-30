@@ -1,0 +1,97 @@
+# Circuit Connections
+
+## 1. Project Hardware
+
+The Automotive ECU and Vehicle Health Monitoring System uses two ESP32 controllers for vehicle parameter monitoring and diagnostic communication.
+
+### Main Components
+
+- ESP32 development boards (2)
+- DS18B20 temperature sensor
+- Voltage divider resistors (100 kΩ and 20 kΩ)
+- Green LED
+- Red LED
+- 220–330 Ω LED resistors
+- 4.7 kΩ pull-up resistor
+- UART communication connection
+
+## 2. Temperature Sensor Connection (DS18B20)
+
+The DS18B20 sensor measures the simulated engine temperature.
+
+| DS18B20 Pin | ESP32 Connection |
+|---|---|
+| VCC | 3.3V |
+| GND | GND |
+| DATA | GPIO 4 |
+
+**Important:** Connect a 4.7 kΩ pull-up resistor between DATA and 3.3V.
+
+## 3. Battery Voltage Measurement
+
+The ESP32 ADC cannot directly measure a 12V battery voltage. A voltage divider is used to reduce the input voltage.
+
+### Voltage Divider Connections
+
+| Component | Connection |
+|---|---|
+| 100 kΩ resistor | Battery positive to GPIO 34 junction |
+| 20 kΩ resistor | GPIO 34 junction to GND |
+| Battery negative | Common GND |
+
+### Voltage Calculation
+
+Voltage divider formula:
+
+Vout = Vin × R2 / (R1 + R2)
+
+Where:
+
+- R1 = 100 kΩ
+- R2 = 20 kΩ
+- Vin = Input battery voltage
+- Vout = Voltage supplied to ESP32 ADC
+
+Therefore:
+
+Vout = Vin / 6
+
+The original battery voltage is calculated by multiplying the measured ADC voltage by 6.
+
+## 4. LED Connections
+
+Two LEDs indicate the system status.
+
+| LED | ESP32 Pin | Function |
+|---|---|---|
+| Green LED | GPIO 18 | Normal operating condition |
+| Red LED | GPIO 19 | Fault condition |
+
+Connect a 220–330 Ω resistor in series with each LED.
+
+## 5. UART Communication Connections
+
+UART is used to transfer diagnostic information from the main ECU to the receiver ESP32.
+
+| Main ECU ESP32 | Receiver ESP32 |
+|---|---|
+| GPIO 17 (TX) | GPIO 16 (RX) |
+| GND | GND |
+
+UART configuration:
+
+- Baud rate: 115200
+- Data bits: 8
+- Parity: None
+- Stop bits: 1
+
+For bidirectional communication, connect the receiver TX pin to the main ECU RX pin as well.
+
+## 6. Important Safety Notes
+
+- Never connect a 12V battery directly to an ESP32 GPIO pin.
+- Use a suitable voltage divider and verify the ADC input voltage.
+- Maintain a common ground between both ESP32 boards.
+- A real vehicle installation requires suitable voltage regulation, transient protection and filtering.
+
+**Note:** These connections describe an educational prototype and simulation setup. They are not a production automotive wiring design.
