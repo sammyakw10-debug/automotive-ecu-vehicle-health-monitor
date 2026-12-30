@@ -1,0 +1,42 @@
+# Wokwi Simulation Links
+
+## Automotive ECU and Vehicle Health Monitoring System
+
+This project is developed and tested using the Wokwi ESP32 simulation environment.
+
+### 1. Main ECU – Transmitter
+
+**Purpose:**
+- Reads temperature sensor data.
+- Measures simulated battery voltage.
+- Detects abnormal operating conditions.
+- Controls status LEDs.
+- Stores fault history.
+- Transmits diagnostic data through UART.
+
+**Wokwi Simulation Link:** [Paste your transmitter simulation URL here]
+
+### 2. Diagnostic ECU – Receiver
+
+**Purpose:**
+- Receives diagnostic information from the main ECU.
+- Reads UART communication data.
+- Displays received vehicle parameters and fault information.
+
+**Wokwi Simulation Link:** [Paste your receiver simulation URL here]
+
+### 3. Communication
+
+Communication between the two ESP32 controllers uses UART serial communication.
+
+- Baud rate: 115200
+- Transmitter TX: GPIO 17
+- Receiver RX: GPIO 16
+- Common GND connection
+
+### 4. Notes
+
+- These are educational simulations.
+- Actual hardware testing may be required to validate real-world performance.
+- CAN communication is a future extension unless separately implemented and tested.
+https://wokwi.com/projects/482739708266861569
